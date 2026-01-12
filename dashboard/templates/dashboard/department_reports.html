@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Reports{% endblock %}
+{% block page_title %}All Reports - {{ department.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Filters -->
+    <div class="bg-white rounded-xl shadow-sm p-4">
+        <div class="flex flex-wrap gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select hx-get="{% url 'dashboard:department_reports' %}"
+                        hx-target="#reports-container"
+                        hx-push-url="true"
+                        name="status"
+                        class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Status</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="RESOLVED">Resolved</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                <select hx-get="{% url 'dashboard:department_reports' %}"
+                        hx-target="#reports-container"
+                        hx-include="[name='status']"
+                        hx-push-url="true"
+                        name="priority"
+                        class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Priority</option>
+                    <option value="URGENT">Urgent</option>
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reports -->
+    <div id="reports-container">
+        {% include 'dashboard/partials/department_report_list.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    {% if reports %}
+    <div class="divide-y">
+        {% for report in reports %}
+        <a href="{% url 'reports:detail' report.id %}" class="block hover:bg-gray-50 transition">
+            <div class="p-6">
+                <div class="flex items-start justify-between mb-2">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm text-gray-500">#{{ report.id }}</span>
+                            <span class="px-2 py-0.5 text-xs font-medium rounded-full
+                                {% if report.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                {% elif report.status == 'IN_PROGRESS' %}bg-blue-100 text-blue-800
+                                {% elif report.status == 'RESOLVED' %}bg-green-100 text-green-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ report.get_status_display }}
+                            </span>
+                            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 text-gray-600">
+                                {{ report.get_priority_display }}
+                            </span>
+                        </div>
+                        <h4 class="font-medium text-gray-900">{{ report.title }}</h4>
+                        <p class="text-sm text-gray-500 mt-1">{{ report.description|truncatewords:20 }}</p>
+                    </div>
+                    {% if report.photo %}
+                    <img src="{{ report.photo.url }}" alt="" class="w-16 h-16 rounded-lg object-cover ml-4">
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-4 text-sm text-gray-500 mt-3">
+                    <span class="flex items-center gap-1">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                        {{ report.issue_type.name }}
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        {{ report.barangay.name|default:"Unknown" }}
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ report.created_at|timesince }} ago
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if reports.has_other_pages %}
+    <div class="px-6 py-4 border-t flex items-center justify-between">
+        <div class="text-sm text-gray-500">
+            Showing {{ reports.start_index }} - {{ reports.end_index }} of {{ reports.paginator.count }}
+        </div>
+        <div class="flex gap-2">
+            {% if reports.has_previous %}
+            <button hx-get="?page={{ reports.previous_page_number }}"
+                    hx-target="#reports-list"
+                    class="px-3 py-1 border rounded hover:bg-gray-50">
+                Previous
+            </button>
+            {% endif %}
+            {% if reports.has_next %}
+            <button hx-get="?page={{ reports.next_page_number }}"
+                    hx-target="#reports-list"
+                    class="px-3 py-1 border rounded hover:bg-gray-50">
+                Next
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="px-6 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <p class="mt-4 text-gray-500">No reports found</p>
+        <a href="{% url 'reports:submit' %}" class="mt-4 inline-block text-primary-600 hover:text-primary-700 font-medium">
+            Submit a new report
+        </a>
+    </div>
+    {% endif %}
+</div>

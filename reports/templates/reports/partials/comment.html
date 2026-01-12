@@ -1,0 +1,17 @@
+<div class="px-6 py-4">
+    <div class="flex gap-3">
+        <div class="h-8 w-8 rounded-full bg-{{ 'blue' if comment.author.is_department_staff else 'green' }}-100 flex items-center justify-center text-{{ 'blue' if comment.author.is_department_staff else 'green' }}-600 text-sm font-medium flex-shrink-0">
+            {{ comment.author.first_name|slice:":1"|upper|default:comment.author.username|slice:":1"|upper }}
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-medium text-gray-900">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+                <span class="text-xs text-gray-500">{{ comment.created_at|timesince }} ago</span>
+                {% if comment.is_internal %}
+                <span class="px-2 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded">Internal</span>
+                {% endif %}
+            </div>
+            <p class="text-gray-700">{{ comment.content }}</p>
+        </div>
+    </div>
+</div>

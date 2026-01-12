@@ -1,0 +1,1090 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reports Map{% endblock %}
+{% block page_title %}Reports Map{% endblock %}
+
+{% block extra_css %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+      crossorigin=""/>
+<!-- Leaflet MarkerCluster CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+<style>
+    /* ===== MAP CONTAINER ===== */
+    .map-wrapper {
+        position: relative;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    #map { 
+        height: calc(100vh - 220px); 
+        min-height: 500px;
+        width: 100%; 
+        z-index: 1;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    /* ===== HEADER STATS ===== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.25rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+    
+    .stat-card.pending::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .stat-card.in-progress::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .stat-card.resolved::before { background: linear-gradient(90deg, #10b981, #34d399); }
+    .stat-card.total::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    
+    .stat-card .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+    
+    .stat-card.pending .stat-icon { background: #fef3c7; color: #d97706; }
+    .stat-card.in-progress .stat-icon { background: #dbeafe; color: #2563eb; }
+    .stat-card.resolved .stat-icon { background: #d1fae5; color: #059669; }
+    .stat-card.total .stat-icon { background: #ede9fe; color: #7c3aed; }
+    
+    .stat-card .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1f2937;
+        line-height: 1;
+    }
+    
+    .stat-card .stat-label {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-top: 0.25rem;
+    }
+    
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+        background: white;
+        border-radius: 1rem;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .filter-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        white-space: nowrap;
+    }
+    
+    .filter-select {
+        padding: 0.5rem 2rem 0.5rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        color: #374151;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+    }
+    
+    .filter-select:hover {
+        border-color: #3b82f6;
+    }
+    
+    .filter-select:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .filter-pills {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .filter-pill {
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+    
+    .filter-pill.inactive {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+    
+    .filter-pill.inactive:hover {
+        background: #e5e7eb;
+    }
+    
+    .filter-pill.active {
+        color: white;
+        transform: scale(1.05);
+    }
+    
+    .filter-pill.pending.active { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .filter-pill.in-progress.active { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .filter-pill.resolved.active { background: linear-gradient(135deg, #10b981, #059669); }
+    .filter-pill.rejected.active { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    
+    .results-count {
+        margin-left: auto;
+        padding: 0.5rem 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    
+    /* ===== MAP CONTROLS OVERLAY ===== */
+    .map-overlay-legend {
+        position: absolute;
+        bottom: 2rem;
+        left: 1rem;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        min-width: 160px;
+    }
+    
+    .legend-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #374151;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.375rem 0;
+        font-size: 0.8125rem;
+        color: #4b5563;
+    }
+    
+    .legend-marker {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        position: relative;
+    }
+    
+    .legend-marker.pending { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+    .legend-marker.in-progress { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+    .legend-marker.resolved { background: linear-gradient(135deg, #10b981, #34d399); }
+    .legend-marker.rejected { background: linear-gradient(135deg, #ef4444, #f87171); }
+    
+    /* ===== ZOOM CONTROLS ===== */
+    .map-zoom-controls {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .zoom-btn {
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: none;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.2s ease;
+        color: #374151;
+    }
+    
+    .zoom-btn:hover {
+        background: white;
+        transform: scale(1.1);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+    
+    /* ===== POPUP STYLES ===== */
+    .leaflet-popup-content-wrapper {
+        border-radius: 1rem !important;
+        padding: 0 !important;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+    }
+    
+    .leaflet-popup-content {
+        margin: 0 !important;
+        min-width: 300px;
+        max-width: 340px;
+    }
+    
+    .leaflet-popup-tip {
+        box-shadow: 0 3px 6px rgba(0,0,0,0.16) !important;
+    }
+    
+    .report-popup {
+        font-family: inherit;
+    }
+    
+    .popup-image-container {
+        position: relative;
+        height: 180px;
+        overflow: hidden;
+    }
+    
+    .popup-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .popup-image-container:hover img {
+        transform: scale(1.05);
+    }
+    
+    .popup-image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 2rem 1rem 0.75rem;
+        background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    }
+    
+    .popup-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+    
+    .popup-status-badge.pending { background: rgba(245, 158, 11, 0.9); color: white; }
+    .popup-status-badge.in-progress { background: rgba(59, 130, 246, 0.9); color: white; }
+    .popup-status-badge.resolved { background: rgba(16, 185, 129, 0.9); color: white; }
+    .popup-status-badge.rejected { background: rgba(239, 68, 68, 0.9); color: white; }
+    
+    .no-photo-placeholder {
+        width: 100%;
+        height: 120px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255,255,255,0.8);
+        gap: 0.5rem;
+    }
+    
+    .no-photo-placeholder svg {
+        width: 32px;
+        height: 32px;
+        opacity: 0.7;
+    }
+    
+    .no-photo-placeholder span {
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .popup-content {
+        padding: 1rem;
+    }
+    
+    .popup-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+    
+    .popup-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .popup-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+    
+    .popup-meta-item svg {
+        width: 14px;
+        height: 14px;
+        color: #9ca3af;
+    }
+    
+    .popup-badges {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .popup-priority-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 0.375rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .popup-priority-badge.low { background: #f3f4f6; color: #4b5563; }
+    .popup-priority-badge.medium { background: #fef3c7; color: #92400e; }
+    .popup-priority-badge.high { background: #fed7aa; color: #c2410c; }
+    .popup-priority-badge.urgent { background: #fee2e2; color: #991b1b; }
+    
+    .popup-description {
+        font-size: 0.875rem;
+        color: #4b5563;
+        line-height: 1.5;
+        margin-bottom: 0.75rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .popup-address {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.625rem;
+        background: #f9fafb;
+        border-radius: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .popup-address svg {
+        width: 16px;
+        height: 16px;
+        color: #9ca3af;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    
+    .popup-address span {
+        font-size: 0.8125rem;
+        color: #6b7280;
+    }
+    
+    .popup-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .popup-action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        color: white;
+    }
+    
+    .popup-action-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* ===== CUSTOM MARKERS ===== */
+    .custom-marker {
+        position: relative;
+    }
+    
+    .marker-pin {
+        width: 30px;
+        height: 30px;
+        border-radius: 50% 50% 50% 0;
+        position: absolute;
+        transform: rotate(-45deg);
+        left: 50%;
+        top: 50%;
+        margin: -15px 0 0 -15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    
+    .marker-pin.pending { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .marker-pin.in-progress { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .marker-pin.resolved { background: linear-gradient(135deg, #10b981, #059669); }
+    .marker-pin.rejected { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    
+    .marker-pin::after {
+        content: '';
+        width: 14px;
+        height: 14px;
+        background: white;
+        position: absolute;
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    /* Pulse animation for urgent markers */
+    @keyframes pulse-ring {
+        0% { transform: scale(0.8); opacity: 1; }
+        100% { transform: scale(2); opacity: 0; }
+    }
+    
+    .marker-pulse {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.4);
+        animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    
+    /* ===== LOADING STATE ===== */
+    .map-loading {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(4px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1001;
+        gap: 1rem;
+    }
+    
+    .map-loading-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #e5e7eb;
+        border-top-color: #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .map-loading-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        font-weight: 500;
+    }
+    
+    /* ===== LEAFLET OVERRIDES ===== */
+    .leaflet-control-zoom {
+        display: none !important;
+    }
+    
+    .marker-cluster-small,
+    .marker-cluster-medium,
+    .marker-cluster-large {
+        background: rgba(59, 130, 246, 0.2) !important;
+    }
+    
+    .marker-cluster-small div,
+    .marker-cluster-medium div,
+    .marker-cluster-large div {
+        background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+        color: white !important;
+        font-weight: 600 !important;
+    }
+    
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(4px);
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    .empty-state-icon {
+        width: 80px;
+        height: 80px;
+        background: #f3f4f6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .empty-state-icon svg {
+        width: 40px;
+        height: 40px;
+        color: #9ca3af;
+    }
+    
+    .empty-state-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-state-text {
+        font-size: 0.875rem;
+        color: #6b7280;
+        max-width: 300px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div x-data="reportsMap()" x-init="init()">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card total" @click="clearFilters()">
+            <div class="stat-icon">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <div class="stat-value" x-text="stats.total">0</div>
+            <div class="stat-label">Total Reports</div>
+        </div>
+        <div class="stat-card pending" @click="setStatusFilter('PENDING')">
+            <div class="stat-icon">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="stat-value" x-text="stats.pending">0</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card in-progress" @click="setStatusFilter('IN_PROGRESS')">
+            <div class="stat-icon">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+            </div>
+            <div class="stat-value" x-text="stats.inProgress">0</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card resolved" @click="setStatusFilter('RESOLVED')">
+            <div class="stat-icon">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="stat-value" x-text="stats.resolved">0</div>
+            <div class="stat-label">Resolved</div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <span class="filter-label">Status:</span>
+            <div class="filter-pills">
+                <button @click="toggleStatusFilter('PENDING')" 
+                        class="filter-pill pending" 
+                        :class="filters.status === 'PENDING' ? 'active' : 'inactive'">
+                    Pending
+                </button>
+                <button @click="toggleStatusFilter('IN_PROGRESS')" 
+                        class="filter-pill in-progress" 
+                        :class="filters.status === 'IN_PROGRESS' ? 'active' : 'inactive'">
+                    In Progress
+                </button>
+                <button @click="toggleStatusFilter('RESOLVED')" 
+                        class="filter-pill resolved" 
+                        :class="filters.status === 'RESOLVED' ? 'active' : 'inactive'">
+                    Resolved
+                </button>
+                <button @click="toggleStatusFilter('REJECTED')" 
+                        class="filter-pill rejected" 
+                        :class="filters.status === 'REJECTED' ? 'active' : 'inactive'">
+                    Rejected
+                </button>
+            </div>
+        </div>
+        
+        <div class="filter-group">
+            <span class="filter-label">Priority:</span>
+            <select x-model="filters.priority" @change="applyFilters()" class="filter-select">
+                <option value="">All Priorities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="URGENT">Urgent</option>
+            </select>
+        </div>
+        
+        <div class="results-count">
+            <span x-text="visibleCount"></span> reports
+        </div>
+    </div>
+    
+    <!-- Map Container -->
+    <div class="map-wrapper">
+        <div id="map"></div>
+        
+        <!-- Loading State -->
+        <div class="map-loading" x-show="loading" x-cloak>
+            <div class="map-loading-spinner"></div>
+            <div class="map-loading-text">Loading reports...</div>
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" x-show="!loading && visibleCount === 0" x-cloak>
+            <div class="empty-state-icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+            </div>
+            <div class="empty-state-title">No reports found</div>
+            <div class="empty-state-text">Try adjusting your filters or check back later for new reports.</div>
+        </div>
+        
+        <!-- Legend -->
+        <div class="map-overlay-legend">
+            <div class="legend-title">Status Legend</div>
+            <div class="legend-item">
+                <div class="legend-marker pending"></div>
+                <span>Pending</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-marker in-progress"></div>
+                <span>In Progress</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-marker resolved"></div>
+                <span>Resolved</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-marker rejected"></div>
+                <span>Rejected</span>
+            </div>
+        </div>
+        
+        <!-- Custom Zoom Controls -->
+        <div class="map-zoom-controls">
+            <button class="zoom-btn" @click="zoomIn()" title="Zoom in">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+            </button>
+            <button class="zoom-btn" @click="zoomOut()" title="Zoom out">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                </svg>
+            </button>
+            <button class="zoom-btn" @click="resetView()" title="Reset view">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="mt-4 text-center text-xs text-gray-400">
+        Map data &copy; <a href="https://www.openstreetmap.org/" target="_blank" class="text-primary-500 hover:underline">OpenStreetMap</a> contributors 
+        &bull; Tiles by <a href="https://carto.com/" target="_blank" class="text-primary-500 hover:underline">CARTO</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+        crossorigin=""></script>
+<!-- Leaflet MarkerCluster JS -->
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+<script>
+function reportsMap() {
+    return {
+        map: null,
+        markers: null,
+        allFeatures: [],
+        visibleCount: 0,
+        loading: true,
+        stats: {
+            total: 0,
+            pending: 0,
+            inProgress: 0,
+            resolved: 0
+        },
+        filters: {
+            status: '',
+            priority: ''
+        },
+        
+        // Dumingag, Zamboanga del Sur center coordinates
+        defaultCenter: [7.8500, 123.3500],
+        defaultZoom: 12,
+        
+        init() {
+            // Initialize map with custom style
+            this.map = L.map('map', {
+                zoomControl: false,
+                scrollWheelZoom: true
+            }).setView(this.defaultCenter, this.defaultZoom);
+            
+            // Add CartoDB Voyager tile layer (cleaner, more modern look)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '',
+                maxZoom: 19,
+                subdomains: 'abcd'
+            }).addTo(this.map);
+            
+            // Initialize marker cluster group with custom styling
+            this.markers = L.markerClusterGroup({
+                chunkedLoading: true,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false,
+                maxClusterRadius: 60,
+                iconCreateFunction: (cluster) => {
+                    const count = cluster.getChildCount();
+                    let size = 'small';
+                    if (count > 10) size = 'medium';
+                    if (count > 50) size = 'large';
+                    return L.divIcon({
+                        html: `<div><span>${count}</span></div>`,
+                        className: `marker-cluster marker-cluster-${size}`,
+                        iconSize: L.point(40, 40)
+                    });
+                }
+            });
+            this.map.addLayer(this.markers);
+            
+            // Fetch and display reports
+            this.fetchReports();
+        },
+        
+        async fetchReports() {
+            this.loading = true;
+            try {
+                const response = await fetch('{% url "reports:api_geojson" %}');
+                const data = await response.json();
+                this.allFeatures = data.features;
+                this.calculateStats();
+                this.applyFilters();
+                
+                // Fit bounds to markers if we have any
+                if (this.allFeatures.length > 0) {
+                    const group = L.featureGroup(
+                        this.allFeatures.map(f => 
+                            L.marker([f.geometry.coordinates[1], f.geometry.coordinates[0]])
+                        )
+                    );
+                    this.map.fitBounds(group.getBounds().pad(0.1));
+                }
+            } catch (error) {
+                console.error('Error fetching reports:', error);
+            } finally {
+                this.loading = false;
+            }
+        },
+        
+        calculateStats() {
+            this.stats.total = this.allFeatures.length;
+            this.stats.pending = this.allFeatures.filter(f => f.properties.status === 'PENDING').length;
+            this.stats.inProgress = this.allFeatures.filter(f => f.properties.status === 'IN_PROGRESS').length;
+            this.stats.resolved = this.allFeatures.filter(f => f.properties.status === 'RESOLVED').length;
+        },
+        
+        setStatusFilter(status) {
+            this.filters.status = status;
+            this.applyFilters();
+        },
+        
+        toggleStatusFilter(status) {
+            if (this.filters.status === status) {
+                this.filters.status = '';
+            } else {
+                this.filters.status = status;
+            }
+            this.applyFilters();
+        },
+        
+        clearFilters() {
+            this.filters.status = '';
+            this.filters.priority = '';
+            this.applyFilters();
+        },
+        
+        applyFilters() {
+            this.markers.clearLayers();
+            
+            let filtered = this.allFeatures;
+            
+            // Filter by status
+            if (this.filters.status) {
+                filtered = filtered.filter(f => f.properties.status === this.filters.status);
+            }
+            
+            // Filter by priority
+            if (this.filters.priority) {
+                filtered = filtered.filter(f => f.properties.priority === this.filters.priority);
+            }
+            
+            this.visibleCount = filtered.length;
+            
+            // Add markers
+            filtered.forEach(feature => {
+                const props = feature.properties;
+                const coords = feature.geometry.coordinates;
+                
+                // Create custom div icon
+                const statusClass = props.status.toLowerCase().replace('_', '-');
+                const isUrgent = props.priority === 'URGENT';
+                
+                const icon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `
+                        ${isUrgent ? '<div class="marker-pulse"></div>' : ''}
+                        <div class="marker-pin ${statusClass}"></div>
+                    `,
+                    iconSize: [30, 42],
+                    iconAnchor: [15, 42],
+                    popupAnchor: [0, -42]
+                });
+                
+                const marker = L.marker([coords[1], coords[0]], { icon });
+                
+                // Create popup content
+                const popupContent = this.createPopupContent(props);
+                marker.bindPopup(popupContent, {
+                    maxWidth: 340,
+                    minWidth: 300,
+                    className: 'report-popup-wrapper'
+                });
+                
+                this.markers.addLayer(marker);
+            });
+        },
+        
+        getStatusColor(status) {
+            const colors = {
+                'PENDING': '#f59e0b',
+                'IN_PROGRESS': '#3b82f6',
+                'RESOLVED': '#10b981',
+                'REJECTED': '#ef4444'
+            };
+            return colors[status] || '#6b7280';
+        },
+        
+        createPopupContent(props) {
+            const statusClass = props.status.toLowerCase().replace('_', '-');
+            const priorityClass = props.priority.toLowerCase();
+            
+            let imageSection = '';
+            if (props.photo_url) {
+                imageSection = `
+                    <div class="popup-image-container">
+                        <img src="${props.photo_url}" alt="${this.escapeHtml(props.title)}" loading="lazy">
+                        <div class="popup-image-overlay">
+                            <span class="popup-status-badge ${statusClass}">${props.status_display}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                imageSection = `
+                    <div class="no-photo-placeholder">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>No photo attached</span>
+                    </div>
+                    <div style="padding: 0.5rem 1rem 0;">
+                        <span class="popup-status-badge ${statusClass}">${props.status_display}</span>
+                    </div>
+                `;
+            }
+            
+            const date = new Date(props.created_at).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            
+            const priorityLabels = {
+                'LOW': 'Low Priority',
+                'MEDIUM': 'Medium Priority', 
+                'HIGH': 'High Priority',
+                'URGENT': 'Urgent'
+            };
+            
+            return `
+                <div class="report-popup">
+                    ${imageSection}
+                    <div class="popup-content">
+                        <h3 class="popup-title">${this.escapeHtml(props.title)}</h3>
+                        
+                        <div class="popup-meta">
+                            <div class="popup-meta-item">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                </svg>
+                                <span>${props.issue_type}</span>
+                            </div>
+                            <div class="popup-meta-item">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>${date}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="popup-badges">
+                            <span class="popup-priority-badge ${priorityClass}">${priorityLabels[props.priority] || props.priority}</span>
+                        </div>
+                        
+                        <p class="popup-description">${this.escapeHtml(props.description)}</p>
+                        
+                        ${props.barangay || props.address_details ? `
+                            <div class="popup-address">
+                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span>${[props.barangay, props.address_details].filter(Boolean).join(', ')}</span>
+                            </div>
+                        ` : ''}
+                        
+                        <a href="/reports/${props.id}/" class="popup-action-btn">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            View Full Report
+                        </a>
+                    </div>
+                </div>
+            `;
+        },
+        
+        escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        },
+        
+        zoomIn() {
+            this.map.zoomIn();
+        },
+        
+        zoomOut() {
+            this.map.zoomOut();
+        },
+        
+        resetView() {
+            if (this.allFeatures.length > 0) {
+                const group = L.featureGroup(
+                    this.allFeatures.map(f => 
+                        L.marker([f.geometry.coordinates[1], f.geometry.coordinates[0]])
+                    )
+                );
+                this.map.fitBounds(group.getBounds().pad(0.1));
+            } else {
+                this.map.setView(this.defaultCenter, this.defaultZoom);
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

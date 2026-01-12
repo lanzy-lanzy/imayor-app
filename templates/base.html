@@ -1,0 +1,199 @@
+{% load static core_tags %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}iMayor{% endblock %} - Smart Governance for Dumingag</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <!-- PERFORMANCE NOTE: Using CDN for Tailwind causes a momentary flash of unstyled content and larger download size. 
+         For production, a build step generating static CSS is recommended. -->
+    <!-- Tailwind CSS (Local) -->
+    <script src="{% static 'js/tailwind.js' %}"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a"},
+                        mayor: {"50":"#faf5ff","100":"#f3e8ff","200":"#e9d5ff","300":"#d8b4fe","400":"#c084fc","500":"#a855f7","600":"#9333ea","700":"#7e22ce","800":"#6b21a8","900":"#581c87"},
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- HTMX -->
+    <!-- HTMX (Local) -->
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    
+    <!-- Alpine.js -->
+    <!-- Alpine.js (Local) -->
+    <script defer src="{% static 'js/alpine.min.js' %}"></script>
+    
+    <!-- Marked for markdown rendering (Local) -->
+    <script src="{% static 'js/marked.min.js' %}"></script>
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+        .htmx-request .htmx-indicator { opacity: 1; }
+        .htmx-request.htmx-indicator { opacity: 1; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+        
+        /* Loader animation */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Pulse animation for notifications */
+        .pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="h-full bg-gray-50" x-data="{ sidebarOpen: false, userMenuOpen: false }">
+    
+    {% if user.is_authenticated %}
+    <!-- Authenticated Layout -->
+    <div class="min-h-full">
+        <!-- Mobile sidebar backdrop -->
+        <div x-show="sidebarOpen" x-cloak
+             class="fixed inset-0 z-40 bg-gray-600 bg-opacity-75 lg:hidden"
+             @click="sidebarOpen = false"></div>
+        
+        <!-- Mobile sidebar -->
+        <div x-show="sidebarOpen" x-cloak
+             x-transition:enter="transition ease-in-out duration-300 transform"
+             x-transition:enter-start="-translate-x-full"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in-out duration-300 transform"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="-translate-x-full"
+             class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 lg:hidden">
+            {% include 'partials/sidebar.html' %}
+        </div>
+        
+        <!-- Desktop sidebar -->
+        <div class="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
+            {% include 'partials/sidebar.html' %}
+        </div>
+        
+        <!-- Main content area -->
+        <div class="lg:pl-64">
+            <!-- Top navigation -->
+            <div class="sticky top-0 z-10 flex h-16 flex-shrink-0 bg-white shadow">
+                <button @click="sidebarOpen = true" class="px-4 text-gray-500 lg:hidden">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                
+                <div class="flex flex-1 justify-between px-4">
+                    <div class="flex flex-1 items-center">
+                        <h1 class="text-xl font-semibold text-gray-900">{% block page_title %}Dashboard{% endblock %}</h1>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <!-- User menu -->
+                        <div class="relative" @click.away="userMenuOpen = false">
+                            <button @click="userMenuOpen = !userMenuOpen" 
+                                    class="flex items-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-sm hover:bg-gray-200">
+                                <div class="h-8 w-8 rounded-full bg-primary-600 flex items-center justify-center text-white font-medium">
+                                    {{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
+                                </div>
+                                <span class="hidden md:block">{{ user.get_full_name|default:user.username }}</span>
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            
+                            <div x-show="userMenuOpen" x-cloak
+                                 x-transition
+                                 class="absolute right-0 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5">
+                                <div class="px-4 py-2 border-b">
+                                    <p class="text-sm font-medium text-gray-900">{{ user.get_full_name|default:user.username }}</p>
+                                    <p class="text-xs text-gray-500">{{ user.get_role_display }}</p>
+                                </div>
+                                <a href="{% url 'core:profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                <a href="{% url 'core:logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Page content -->
+            <main class="py-6">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <!-- Messages -->
+                    {% if messages %}
+                    <div class="mb-4 space-y-2">
+                        {% for message in messages %}
+                        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
+                             class="rounded-md p-4 {% if message.tags == 'error' %}bg-red-50 text-red-800{% elif message.tags == 'success' %}bg-green-50 text-green-800{% else %}bg-blue-50 text-blue-800{% endif %}">
+                            <div class="flex justify-between">
+                                <p>{{ message }}</p>
+                                <button @click="show = false" class="text-current opacity-50 hover:opacity-100">&times;</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- Public Layout -->
+    {% block public_content %}{% endblock %}
+    {% endif %}
+    
+    <!-- HTMX Loading indicator -->
+    <div id="htmx-indicator" class="htmx-indicator fixed bottom-4 right-4 bg-primary-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+        <div class="loader"></div>
+        <span>Loading...</span>
+    </div>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // HTMX configuration
+        document.body.addEventListener('htmx:configRequest', (event) => {
+            event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        });
+        
+        // Show loading indicator for HTMX requests
+        htmx.on('htmx:beforeRequest', function() {
+            document.getElementById('htmx-indicator').classList.add('htmx-request');
+        });
+        htmx.on('htmx:afterRequest', function() {
+            document.getElementById('htmx-indicator').classList.remove('htmx-request');
+        });
+    </script>
+</body>
+</html>

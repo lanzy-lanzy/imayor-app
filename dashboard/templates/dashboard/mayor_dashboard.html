@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+
+{% block title %}Mayor Dashboard{% endblock %}
+{% block page_title %}Executive Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .markdown-content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1rem; margin-bottom: 0.5rem; }
+    .markdown-content h3 { font-size: 1.1rem; font-weight: 600; margin-top: 0.75rem; margin-bottom: 0.5rem; }
+    .markdown-content p { margin-bottom: 0.5rem; }
+    .markdown-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+    .markdown-content table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+    .markdown-content th, .markdown-content td { border: 1px solid #e5e7eb; padding: 0.5rem; text-align: left; }
+    .markdown-content th { background: #f9fafb; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Total Reports</p>
+                    <p class="text-3xl font-bold text-gray-900">{{ stats.total }}</p>
+                </div>
+                <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                    <svg class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Pending</p>
+                    <p class="text-3xl font-bold text-yellow-600">{{ stats.pending }}</p>
+                </div>
+                <div class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                    <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">In Progress</p>
+                    <p class="text-3xl font-bold text-blue-600">{{ stats.in_progress }}</p>
+                </div>
+                <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">Resolved</p>
+                    <p class="text-3xl font-bold text-green-600">{{ stats.resolved }}</p>
+                </div>
+                <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-gradient-to-r from-primary-600 to-mayor-600 rounded-xl shadow-sm p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-primary-100">Resolution Rate</p>
+                    <p class="text-3xl font-bold">{{ stats.resolution_rate }}%</p>
+                </div>
+                <div class="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Charts Section -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Reports Trend Chart -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Reports Trend (Last 30 Days)</h3>
+                <canvas id="trendChart" height="100"></canvas>
+            </div>
+            
+            <!-- Issue Distribution & Barangay Heatmap -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Issues by Type</h3>
+                    <canvas id="issueChart" height="200"></canvas>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Status Distribution</h3>
+                    <canvas id="statusChart" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- 3D Barangay Visualization -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Barangay Report Heatmap (3D)</h3>
+                <div id="three-heatmap" class="h-64 rounded-lg overflow-hidden bg-gray-900"></div>
+            </div>
+        </div>
+        
+        <!-- Right Sidebar -->
+        <div class="space-y-6">
+            <!-- Department Leaderboard -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b bg-gradient-to-r from-primary-600 to-mayor-600">
+                    <h3 class="text-lg font-semibold text-white">Department Leaderboard</h3>
+                </div>
+                <div class="divide-y">
+                    {% for dept in departments %}
+                    <div class="px-6 py-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium text-gray-900">{{ dept.name }}</span>
+                            <span class="text-sm text-gray-500">{{ dept.resolved_reports }}/{{ dept.total_reports }}</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            {% widthratio dept.resolved_reports dept.total_reports 100 as resolve_pct %}
+                            <div class="bg-gradient-to-r from-primary-600 to-mayor-600 h-2 rounded-full" 
+                                 style="width: {% if dept.total_reports %}{{ resolve_pct }}{% else %}0{% endif %}%"></div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="px-6 py-4 text-gray-500 text-center">No departments yet</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- AI Assistant -->
+            <div id="ai-section" class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b bg-gradient-to-r from-mayor-600 to-purple-700">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <h3 class="text-lg font-semibold text-white">AI Assistant</h3>
+                    </div>
+                </div>
+                
+                <div class="p-4">
+                    <div id="ai-responses" class="space-y-4 max-h-96 overflow-y-auto mb-4">
+                        <!-- AI responses will appear here -->
+                        <div class="text-sm text-gray-500 text-center py-4">
+                            Ask me about reports, generate summaries, or request accomplishment reports.
+                        </div>
+                    </div>
+                    
+                    <form hx-post="{% url 'dashboard:ai_chat' %}"
+                          hx-target="#ai-responses"
+                          hx-swap="beforeend"
+                          hx-on::after-request="this.reset(); document.getElementById('ai-responses').scrollTop = document.getElementById('ai-responses').scrollHeight;">
+                        {% csrf_token %}
+                        <div class="flex gap-2">
+                            <input type="text" name="question" required
+                                   class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-mayor-500 focus:border-transparent"
+                                   placeholder="Ask AI...">
+                            <button type="submit"
+                                    class="bg-mayor-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-mayor-700 transition">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" 
+                                onclick="document.querySelector('input[name=question]').value = 'Summarize unresolved complaints'; document.querySelector('input[name=question]').form.requestSubmit();"
+                                class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200">
+                            Unresolved issues
+                        </button>
+                        <button type="button"
+                                onclick="document.querySelector('input[name=question]').value = 'Generate accomplishment report'; document.querySelector('input[name=question]').form.requestSubmit();"
+                                class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200">
+                            Accomplishment report
+                        </button>
+                        <button type="button"
+                                onclick="document.querySelector('input[name=question]').value = 'Show department performance'; document.querySelector('input[name=question]').form.requestSubmit();"
+                                class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full hover:bg-gray-200">
+                            Dept performance
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="space-y-3">
+                    <button hx-post="{% url 'dashboard:generate_report' %}"
+                            hx-target="#ai-responses"
+                            hx-swap="beforeend"
+                            class="w-full flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 transition text-left">
+                        <div class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">Generate Report</p>
+                            <p class="text-sm text-gray-500">Monthly accomplishment</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Reports Table -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b">
+            <h3 class="text-lg font-semibold text-gray-900">Recent Reports</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Title</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Barangay</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    {% for report in recent_reports %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm text-gray-900">#{{ report.id }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">
+                            <a href="{% url 'reports:detail' report.id %}" class="hover:text-primary-600">
+                                {{ report.title|truncatewords:5 }}
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ report.issue_type.name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ report.barangay.name|default:"-" }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full
+                                {% if report.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                {% elif report.status == 'IN_PROGRESS' %}bg-blue-100 text-blue-800
+                                {% elif report.status == 'RESOLVED' %}bg-green-100 text-green-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ report.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ report.created_at|date:"M d" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">No reports yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Chart.js for analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Fetch analytics data
+fetch('{% url "dashboard:analytics_data" %}')
+    .then(r => r.json())
+    .then(data => {
+        // Trend Chart
+        new Chart(document.getElementById('trendChart'), {
+            type: 'line',
+            data: {
+                labels: data.daily.map(d => d.date.slice(5)),
+                datasets: [{
+                    label: 'Reports',
+                    data: data.daily.map(d => d.count),
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+        
+        // Status Chart
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Pending', 'In Progress', 'Resolved', 'Rejected'],
+                datasets: [{
+                    data: [data.status.pending, data.status.in_progress, data.status.resolved, data.status.rejected],
+                    backgroundColor: ['#fbbf24', '#3b82f6', '#22c55e', '#ef4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    });
+
+// Issue Distribution Chart
+const issueData = {{ issue_distribution|safe }};
+new Chart(document.getElementById('issueChart'), {
+    type: 'bar',
+    data: {
+        labels: issueData.map(d => d.issue_type__name || 'Unknown'),
+        datasets: [{
+            label: 'Reports',
+            data: issueData.map(d => d.count),
+            backgroundColor: '#8b5cf6'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 3D Barangay Heatmap with Three.js
+const barangayData = {{ by_barangay|safe }};
+const container = document.getElementById('three-heatmap');
+const width = container.clientWidth;
+const height = container.clientHeight;
+
+const scene3d = new THREE.Scene();
+const camera3d = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+const renderer3d = new THREE.WebGLRenderer({ antialias: true });
+renderer3d.setSize(width, height);
+renderer3d.setClearColor(0x111827);
+container.appendChild(renderer3d.domElement);
+
+// Create bars for each barangay
+const maxCount = Math.max(...barangayData.map(b => b.report_count), 1);
+barangayData.forEach((brgy, i) => {
+    const height = (brgy.report_count / maxCount) * 3 + 0.1;
+    const geometry = new THREE.BoxGeometry(0.5, height, 0.5);
+    
+    const color = brgy.pending_count > 0 ? 
+        new THREE.Color(0xfbbf24) : 
+        new THREE.Color(0x22c55e);
+    
+    const material = new THREE.MeshPhongMaterial({ color });
+    const bar = new THREE.Mesh(geometry, material);
+    
+    const angle = (i / barangayData.length) * Math.PI * 2;
+    const radius = 4;
+    bar.position.x = Math.cos(angle) * radius;
+    bar.position.y = height / 2;
+    bar.position.z = Math.sin(angle) * radius;
+    
+    scene3d.add(bar);
+});
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene3d.add(ambientLight);
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+directionalLight.position.set(5, 10, 5);
+scene3d.add(directionalLight);
+
+// Ground
+const groundGeometry = new THREE.CircleGeometry(6, 32);
+const groundMaterial = new THREE.MeshPhongMaterial({ color: 0x1f2937, side: THREE.DoubleSide });
+const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+ground.rotation.x = -Math.PI / 2;
+scene3d.add(ground);
+
+camera3d.position.set(8, 6, 8);
+camera3d.lookAt(0, 0, 0);
+
+function animate3d() {
+    requestAnimationFrame(animate3d);
+    scene3d.rotation.y += 0.003;
+    renderer3d.render(scene3d, camera3d);
+}
+animate3d();
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Report{% endblock %}
+{% block page_title %}Submit a Report{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto" 
+     x-data="{
+         issueType: '',
+         latitude: null,
+         longitude: null,
+         gettingLocation: false,
+         locationError: '',
+         photoPreview: null,
+         
+         getLocation() {
+             this.gettingLocation = true;
+             this.locationError = '';
+             
+             if (!navigator.geolocation) {
+                 this.locationError = 'Geolocation is not supported by your browser';
+                 this.gettingLocation = false;
+                 return;
+             }
+             
+             navigator.geolocation.getCurrentPosition(
+                 (position) => {
+                     this.latitude = position.coords.latitude;
+                     this.longitude = position.coords.longitude;
+                     this.gettingLocation = false;
+                 },
+                 (error) => {
+                     this.locationError = 'Unable to retrieve your location. Please enable GPS.';
+                     this.gettingLocation = false;
+                 },
+                 { enableHighAccuracy: true, timeout: 10000 }
+             );
+         },
+         
+         previewPhoto(event) {
+             const file = event.target.files[0];
+             if (file) {
+                 const reader = new FileReader();
+                 reader.onload = (e) => {
+                     this.photoPreview = e.target.result;
+                 };
+                 reader.readAsDataURL(file);
+             }
+         }
+     }"
+     x-init="getLocation()">
+    
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-primary-600 to-mayor-600 px-6 py-4">
+            <h2 class="text-xl font-bold text-white">Report an Issue</h2>
+            <p class="text-primary-200 text-sm">Help us improve your community</p>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6"
+              hx-post="{% url 'reports:submit' %}"
+              hx-target="#form-message"
+              hx-swap="innerHTML">
+            {% csrf_token %}
+            
+            <div id="form-message"></div>
+            
+            <!-- Issue Type -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Issue Type *</label>
+                <select name="issue_type" x-model="issueType" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    <option value="">Select Issue Type</option>
+                    {% for issue_type in issue_types %}
+                    <option value="{{ issue_type.id }}">{{ issue_type.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Title -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Title *</label>
+                <input type="text" name="title" required maxlength="200"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                       placeholder="Brief title of the issue">
+            </div>
+            
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
+                <textarea name="description" rows="4" required
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                          placeholder="Describe the issue in detail. Include when it started, how it affects your area, and any other relevant information."></textarea>
+            </div>
+            
+            <!-- Photo Upload -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Photo (Optional)</label>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-500 transition cursor-pointer"
+                     @click="$refs.photoInput.click()">
+                    <template x-if="!photoPreview">
+                        <div>
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <p class="mt-2 text-sm text-gray-500">Click to upload a photo</p>
+                            <p class="text-xs text-gray-400">PNG, JPG up to 10MB</p>
+                        </div>
+                    </template>
+                    <template x-if="photoPreview">
+                        <div class="relative">
+                            <img :src="photoPreview" class="max-h-48 mx-auto rounded-lg">
+                            <button type="button" @click.stop="photoPreview = null; $refs.photoInput.value = ''"
+                                    class="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+                <input type="file" name="photo" x-ref="photoInput" @change="previewPhoto($event)"
+                       accept="image/*" class="hidden">
+            </div>
+            
+            <!-- Location -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <template x-if="gettingLocation">
+                        <div class="flex items-center gap-2 text-gray-600">
+                            <div class="loader"></div>
+                            <span>Getting your location...</span>
+                        </div>
+                    </template>
+                    
+                    <template x-if="!gettingLocation && latitude && longitude">
+                        <div class="flex items-center gap-2 text-green-600">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Location captured: <span x-text="latitude.toFixed(6)"></span>, <span x-text="longitude.toFixed(6)"></span></span>
+                        </div>
+                    </template>
+                    
+                    <template x-if="!gettingLocation && locationError">
+                        <div>
+                            <div class="flex items-center gap-2 text-red-600 mb-2">
+                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <span x-text="locationError"></span>
+                            </div>
+                            <button type="button" @click="getLocation()"
+                                    class="text-primary-600 hover:text-primary-700 text-sm font-medium">
+                                Try again
+                            </button>
+                        </div>
+                    </template>
+                </div>
+                
+                <input type="hidden" name="latitude" :value="latitude">
+                <input type="hidden" name="longitude" :value="longitude">
+            </div>
+            
+            <!-- Address Details -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Address Details (Optional)</label>
+                <input type="text" name="address_details"
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                       placeholder="Street name, landmark, or additional location info">
+            </div>
+            
+            <!-- Submit -->
+            <div class="pt-4 border-t flex gap-4">
+                <button type="submit"
+                        class="flex-1 bg-gradient-to-r from-primary-600 to-mayor-600 text-white py-3 px-4 rounded-lg font-semibold hover:from-primary-700 hover:to-mayor-700 transition shadow-lg">
+                    Submit Report
+                </button>
+                <a href="{% url 'reports:citizen_dashboard' %}"
+                   class="px-6 py-3 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

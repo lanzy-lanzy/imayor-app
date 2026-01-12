@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Report #{{ report.id }}{% endblock %}
+{% block page_title %}Report #{{ report.id }}{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-6">
+        <!-- Report Details -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-gray-900">{{ report.title }}</h3>
+                <span id="status-badge" class="px-3 py-1 text-sm font-medium rounded-full
+                    {% if report.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                    {% elif report.status == 'IN_PROGRESS' %}bg-blue-100 text-blue-800
+                    {% elif report.status == 'RESOLVED' %}bg-green-100 text-green-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ report.get_status_display }}
+                </span>
+            </div>
+            
+            <div class="p-6">
+                {% if report.photo %}
+                <div class="mb-6">
+                    <img src="{{ report.photo.url }}" alt="Report photo" class="rounded-lg max-h-80 w-full object-cover">
+                </div>
+                {% endif %}
+                
+                <div class="prose max-w-none">
+                    <p class="text-gray-700 whitespace-pre-wrap">{{ report.description }}</p>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-gray-500">Issue Type</p>
+                        <p class="font-medium text-gray-900">{{ report.issue_type.name }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Priority</p>
+                        <p class="font-medium text-gray-900">{{ report.get_priority_display }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Barangay</p>
+                        <p class="font-medium text-gray-900">{{ report.barangay.name|default:"Not specified" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-500">Submitted</p>
+                        <p class="font-medium text-gray-900">{{ report.created_at|date:"M d, Y g:i A" }}</p>
+                    </div>
+                    {% if report.latitude and report.longitude %}
+                    <div class="col-span-2">
+                        <p class="text-gray-500">Location</p>
+                        <p class="font-medium text-gray-900">{{ report.latitude }}, {{ report.longitude }}</p>
+                        {% if report.address_details %}
+                        <p class="text-gray-600">{{ report.address_details }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if report.resolution_notes %}
+                <div class="mt-6 pt-6 border-t">
+                    <h4 class="font-semibold text-gray-900 mb-2">Resolution Notes</h4>
+                    <p class="text-gray-700 bg-green-50 p-4 rounded-lg">{{ report.resolution_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Comments Section -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-900">Activity</h3>
+            </div>
+            
+            <div id="comments-list" class="divide-y">
+                {% for comment in comments %}
+                {% include 'reports/partials/comment.html' %}
+                {% empty %}
+                <div class="px-6 py-8 text-center text-gray-500">
+                    No activity yet
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Add Comment Form -->
+            <div class="px-6 py-4 border-t bg-gray-50">
+                <form hx-post="{% url 'reports:add_comment' report.id %}"
+                      hx-target="#comments-list"
+                      hx-swap="beforeend"
+                      hx-on::after-request="this.reset()">
+                    {% csrf_token %}
+                    <div class="flex gap-3">
+                        <div class="flex-1">
+                            <textarea name="content" rows="2" required
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+                                      placeholder="Add a comment..."></textarea>
+                        </div>
+                        <button type="submit"
+                                class="bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 transition self-end">
+                            Send
+                        </button>
+                    </div>
+                    {% if can_edit %}
+                    <label class="flex items-center gap-2 mt-2 text-sm text-gray-600">
+                        <input type="checkbox" name="is_internal" class="rounded text-primary-600 focus:ring-primary-500">
+                        Internal note (not visible to citizen)
+                    </label>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="space-y-6">
+        <!-- Reporter Info -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h4 class="font-semibold text-gray-900 mb-4">Reporter</h4>
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-medium">
+                    {{ report.reporter.first_name|slice:":1"|upper|default:report.reporter.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <p class="font-medium text-gray-900">{{ report.reporter.get_full_name|default:report.reporter.username }}</p>
+                    <p class="text-sm text-gray-500">{{ report.reporter.barangay.name|default:"Unknown" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Assignment Info -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h4 class="font-semibold text-gray-900 mb-4">Assignment</h4>
+            {% if report.assigned_department %}
+            <p class="text-gray-900 font-medium">{{ report.assigned_department.name }}</p>
+            {% if report.assigned_to %}
+            <p class="text-sm text-gray-500">Assigned to: {{ report.assigned_to.get_full_name }}</p>
+            {% endif %}
+            {% else %}
+            <p class="text-gray-500">Not yet assigned</p>
+            {% endif %}
+        </div>
+        
+        {% if can_edit %}
+        <!-- Update Status Form (for department staff) -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h4 class="font-semibold text-gray-900 mb-4">Update Status</h4>
+            <form hx-post="{% url 'reports:update_status' report.id %}"
+                  hx-target="#status-badge"
+                  hx-swap="outerHTML"
+                  class="space-y-4">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select name="status" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        {% for value, label in status_form.fields.status.choices %}
+                        <option value="{{ value }}" {% if report.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                    <select name="priority"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500">
+                        {% for value, label in status_form.fields.priority.choices %}
+                        <option value="{{ value }}" {% if report.priority == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Resolution Notes</label>
+                    <textarea name="resolution_notes" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                              placeholder="Add resolution notes...">{{ report.resolution_notes }}</textarea>
+                </div>
+                
+                <button type="submit"
+                        class="w-full bg-primary-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-primary-700 transition">
+                    Update
+                </button>
+            </form>
+        </div>
+        {% endif %}
+        
+        <!-- Timeline -->
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h4 class="font-semibold text-gray-900 mb-4">Timeline</h4>
+            <div class="space-y-4">
+                <div class="flex gap-3">
+                    <div class="w-2 h-2 mt-2 bg-green-500 rounded-full"></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">Created</p>
+                        <p class="text-xs text-gray-500">{{ report.created_at|date:"M d, Y g:i A" }}</p>
+                    </div>
+                </div>
+                {% if report.resolved_at %}
+                <div class="flex gap-3">
+                    <div class="w-2 h-2 mt-2 bg-blue-500 rounded-full"></div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">Resolved</p>
+                        <p class="text-xs text-gray-500">{{ report.resolved_at|date:"M d, Y g:i A" }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
