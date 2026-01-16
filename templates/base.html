@@ -1,28 +1,30 @@
 {% load static core_tags %}
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en" class="h-full" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}classic{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}iMayor{% endblock %} - Smart Governance for Dumingag</title>
     
-    <!-- Tailwind CSS CDN -->
-    <!-- PERFORMANCE NOTE: Using CDN for Tailwind causes a momentary flash of unstyled content and larger download size. 
-         For production, a build step generating static CSS is recommended. -->
     <!-- Tailwind CSS (Local) -->
     <script src="{% static 'js/tailwind.js' %}"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a"},
+                        primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#2563eb","600":"#1d4ed8","700":"#1e40af","800":"#1e3a8a","900":"#172554"},
+                        accent: {"50":"#f0fdf4","100":"#dcfce7","200":"#bbf7d0","300":"#86efac","400":"#4ade80","500":"#22c55e","600":"#16a34a","700":"#15803d","800":"#166534","900":"#14532d"},
                         mayor: {"50":"#faf5ff","100":"#f3e8ff","200":"#e9d5ff","300":"#d8b4fe","400":"#c084fc","500":"#a855f7","600":"#9333ea","700":"#7e22ce","800":"#6b21a8","900":"#581c87"},
                     }
                 }
             }
         }
     </script>
+    
+    <!-- Theme System -->
+    <script src="{% static 'js/themes.js' %}"></script>
     
     <!-- HTMX -->
     <!-- HTMX (Local) -->
@@ -36,21 +38,94 @@
     <script src="{% static 'js/marked.min.js' %}"></script>
     
     <style>
+        /* Theme CSS Custom Properties - Default (Classic) */
+        :root {
+            --color-primary-50: #eff6ff;
+            --color-primary-100: #dbeafe;
+            --color-primary-200: #bfdbfe;
+            --color-primary-300: #93c5fd;
+            --color-primary-400: #60a5fa;
+            --color-primary-500: #2563eb;
+            --color-primary-600: #1d4ed8;
+            --color-primary-700: #1e40af;
+            --color-primary-800: #1e3a8a;
+            --color-primary-900: #172554;
+            
+            --color-accent-50: #f0fdf4;
+            --color-accent-500: #22c55e;
+            --color-accent-600: #16a34a;
+            
+            --color-background: #f9fafb;
+            --color-surface: #ffffff;
+            --color-sidebar: #1e293b;
+            --color-sidebar-text: #e2e8f0;
+            --color-text: #1f2937;
+            --color-text-muted: #6b7280;
+            --color-border: #e5e7eb;
+            --color-input-bg: #ffffff;
+        }
+        
+        /* Base element styling */
         [x-cloak] { display: none !important; }
+        
+        /* Apply theme colors to body */
+        body {
+            background-color: var(--color-background) !important;
+            color: var(--color-text) !important;
+        }
+        
+        /* Theme utility classes */
+        .theme-bg { background-color: var(--color-background) !important; }
+        .theme-surface { background-color: var(--color-surface) !important; }
+        .theme-sidebar { background-color: var(--color-sidebar) !important; }
+        .theme-text { color: var(--color-text) !important; }
+        .theme-text-muted { color: var(--color-text-muted) !important; }
+        .theme-border { border-color: var(--color-border) !important; }
+        
+        /* Card styling */
+        .theme-card {
+            background-color: var(--color-surface) !important;
+            border-color: var(--color-border) !important;
+        }
+        
+        /* Input styling */
+        .theme-input {
+            background-color: var(--color-input-bg) !important;
+            border-color: var(--color-border) !important;
+            color: var(--color-text) !important;
+        }
+        
+        .theme-input:focus {
+            border-color: var(--color-primary-500) !important;
+            outline: none;
+            box-shadow: 0 0 0 2px var(--color-primary-100);
+        }
+        
+        /* Button styling */
+        .theme-btn-primary {
+            background-color: var(--color-primary-600) !important;
+            color: white !important;
+        }
+        
+        .theme-btn-primary:hover {
+            background-color: var(--color-primary-700) !important;
+        }
+        
+        /* HTMX indicators */
         .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
         .htmx-request .htmx-indicator { opacity: 1; }
         .htmx-request.htmx-indicator { opacity: 1; }
         
-        /* Custom scrollbar */
+        /* Custom scrollbar - theme aware */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+        ::-webkit-scrollbar-track { background: var(--color-surface); }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
         
         /* Loader animation */
         .loader {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #3b82f6;
+            border: 3px solid var(--color-border);
+            border-top: 3px solid var(--color-primary-500);
             border-radius: 50%;
             width: 24px;
             height: 24px;
@@ -69,11 +144,80 @@
             0%, 100% { opacity: 1; }
             50% { opacity: .5; }
         }
+        
+        /* Theme card previews */
+        .theme-card-selector { 
+            transition: all 0.2s ease;
+            background-color: var(--color-surface);
+        }
+        .theme-card-selector:hover { transform: translateY(-2px); }
+        
+        /* Sidebar link hover effects */
+        .sidebar-link:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* Override common Tailwind background classes for dark mode */
+        html.dark .bg-white,
+        html.dark .bg-gray-50,
+        html.dark .bg-gray-100 {
+            background-color: var(--color-surface) !important;
+        }
+        
+        html.dark .text-gray-900,
+        html.dark .text-gray-800,
+        html.dark .text-gray-700 {
+            color: var(--color-text) !important;
+        }
+        
+        html.dark .text-gray-600,
+        html.dark .text-gray-500 {
+            color: var(--color-text-muted) !important;
+        }
+        
+        html.dark .border-gray-200,
+        html.dark .border-gray-300 {
+            border-color: var(--color-border) !important;
+        }
+        
+        html.dark .shadow,
+        html.dark .shadow-sm,
+        html.dark .shadow-lg {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2) !important;
+        }
+        
+        /* Form inputs in dark mode */
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: var(--color-input-bg) !important;
+            border-color: var(--color-border) !important;
+            color: var(--color-text) !important;
+        }
+        
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: var(--color-text-muted) !important;
+        }
+        
+        /* Dropdown menus in dark mode */
+        html.dark .ring-black {
+            --tw-ring-color: var(--color-border) !important;
+        }
+        
+        /* Message alerts - ensure visibility in dark mode */
+        html.dark .bg-red-50 { background-color: rgba(239, 68, 68, 0.2) !important; }
+        html.dark .bg-green-50 { background-color: rgba(34, 197, 94, 0.2) !important; }
+        html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.2) !important; }
+        
+        html.dark .text-red-800 { color: #fca5a5 !important; }
+        html.dark .text-green-800 { color: #86efac !important; }
+        html.dark .text-blue-800 { color: #93c5fd !important; }
     </style>
     
     {% block extra_css %}{% endblock %}
 </head>
-<body class="h-full bg-gray-50" x-data="{ sidebarOpen: false, userMenuOpen: false }">
+<body class="h-full theme-bg theme-text" x-data="{ sidebarOpen: false, userMenuOpen: false }">
     
     {% if user.is_authenticated %}
     <!-- Authenticated Layout -->
@@ -91,20 +235,21 @@
              x-transition:leave="transition ease-in-out duration-300 transform"
              x-transition:leave-start="translate-x-0"
              x-transition:leave-end="-translate-x-full"
-             class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 lg:hidden">
+             class="fixed inset-y-0 left-0 z-50 w-64 lg:hidden"
+             style="background-color: var(--color-sidebar);">
             {% include 'partials/sidebar.html' %}
         </div>
         
         <!-- Desktop sidebar -->
-        <div class="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
+        <div class="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col" style="background-color: var(--color-sidebar);">
             {% include 'partials/sidebar.html' %}
         </div>
         
         <!-- Main content area -->
         <div class="lg:pl-64">
             <!-- Top navigation -->
-            <div class="sticky top-0 z-10 flex h-16 flex-shrink-0 bg-white shadow">
-                <button @click="sidebarOpen = true" class="px-4 text-gray-500 lg:hidden">
+            <div class="sticky top-0 z-10 flex h-16 flex-shrink-0 shadow theme-surface dark:bg-gray-800" style="background-color: var(--color-surface);">
+                <button @click="sidebarOpen = true" class="px-4 lg:hidden" style="color: var(--color-text-muted);">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -112,15 +257,104 @@
                 
                 <div class="flex flex-1 justify-between px-4">
                     <div class="flex flex-1 items-center">
-                        <h1 class="text-xl font-semibold text-gray-900">{% block page_title %}Dashboard{% endblock %}</h1>
+                        <h1 class="text-xl font-semibold" style="color: var(--color-text);">{% block page_title %}Dashboard{% endblock %}</h1>
                     </div>
                     
                     <div class="flex items-center gap-4">
+                        <!-- Notification Bell -->
+                        <div class="relative" x-data="{ notifOpen: false }" @click.away="notifOpen = false">
+                            <button @click="notifOpen = !notifOpen; if(notifOpen) htmx.trigger('#notification-dropdown', 'load')"
+                                    class="relative p-2 rounded-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
+                                    style="color: var(--color-text-muted);"
+                                    title="Notifications">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                                </svg>
+                                <!-- Notification Badge -->
+                                <span id="notification-badge"
+                                      hx-get="{% url 'core:notification_badge' %}"
+                                      hx-trigger="load, notificationsUpdated from:body, notificationDeleted from:body, notificationsCleared from:body"
+                                      hx-swap="innerHTML">
+                                    {% if has_unread_notifications %}
+                                    <span class="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-medium animate-pulse">
+                                        {{ unread_notifications_count|default:"0" }}
+                                    </span>
+                                    {% endif %}
+                                </span>
+                            </button>
+                            
+                            <!-- Notification Dropdown -->
+                            <div x-show="notifOpen" x-cloak
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 transform scale-95"
+                                 x-transition:enter-end="opacity-100 transform scale-100"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 transform scale-100"
+                                 x-transition:leave-end="opacity-0 transform scale-95"
+                                 class="absolute right-0 mt-2 w-96 max-h-[480px] rounded-xl shadow-2xl ring-1 ring-black ring-opacity-5 overflow-hidden"
+                                 style="background-color: var(--color-surface); z-index: 50;">
+                                
+                                <!-- Header -->
+                                <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--color-border);">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-semibold" style="color: var(--color-text);">Notifications</h3>
+                                        {% if has_unread_notifications %}
+                                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-600">
+                                            {{ unread_notifications_count }} new
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        {% if has_unread_notifications %}
+                                        <button hx-post="{% url 'core:mark_all_notifications_read' %}"
+                                                hx-swap="none"
+                                                class="text-xs font-medium transition-colors"
+                                                style="color: var(--color-primary-600);">
+                                            Mark all read
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Notification List -->
+                                <div id="notification-dropdown" 
+                                     class="max-h-80 overflow-y-auto"
+                                     hx-get="{% url 'core:notification_dropdown' %}"
+                                     hx-trigger="load"
+                                     hx-swap="innerHTML">
+                                    <div class="flex items-center justify-center py-8">
+                                        <div class="loader"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Footer -->
+                                <div class="px-4 py-3 border-t" style="border-color: var(--color-border); background-color: var(--color-background);">
+                                    <a href="{% url 'core:notifications' %}" 
+                                       class="block text-center text-sm font-medium transition-colors"
+                                       style="color: var(--color-primary-600);">
+                                        View all notifications
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Theme Toggle -->
+                        <button type="button" 
+                                onclick="toggleQuickTheme()"
+                                class="p-2 rounded-lg transition-colors"
+                                style="color: var(--color-text-muted);"
+                                title="Toggle theme">
+                            <svg id="theme-icon-light" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                        </button>
+                        
                         <!-- User menu -->
                         <div class="relative" @click.away="userMenuOpen = false">
                             <button @click="userMenuOpen = !userMenuOpen" 
-                                    class="flex items-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-sm hover:bg-gray-200">
-                                <div class="h-8 w-8 rounded-full bg-primary-600 flex items-center justify-center text-white font-medium">
+                                    class="flex items-center gap-2 rounded-full px-3 py-2 text-sm transition-colors"
+                                    style="background-color: var(--color-border); color: var(--color-text);">
+                                <div class="h-8 w-8 rounded-full flex items-center justify-center text-white font-medium" style="background-color: var(--color-primary-600);">
                                     {{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}
                                 </div>
                                 <span class="hidden md:block">{{ user.get_full_name|default:user.username }}</span>
@@ -131,13 +365,14 @@
                             
                             <div x-show="userMenuOpen" x-cloak
                                  x-transition
-                                 class="absolute right-0 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5">
-                                <div class="px-4 py-2 border-b">
-                                    <p class="text-sm font-medium text-gray-900">{{ user.get_full_name|default:user.username }}</p>
-                                    <p class="text-xs text-gray-500">{{ user.get_role_display }}</p>
+                                 class="absolute right-0 mt-2 w-48 rounded-md py-1 shadow-lg ring-1 ring-black ring-opacity-5"
+                                 style="background-color: var(--color-surface);">
+                                <div class="px-4 py-2" style="border-bottom: 1px solid var(--color-border);">
+                                    <p class="text-sm font-medium" style="color: var(--color-text);">{{ user.get_full_name|default:user.username }}</p>
+                                    <p class="text-xs" style="color: var(--color-text-muted);">{{ user.get_role_display }}</p>
                                 </div>
-                                <a href="{% url 'core:profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
-                                <a href="{% url 'core:logout' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+                                <a href="{% url 'core:profile' %}" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700" style="color: var(--color-text);">Profile</a>
+                                <a href="{% url 'core:logout' %}" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700" style="color: var(--color-text);">Sign out</a>
                             </div>
                         </div>
                     </div>
@@ -174,7 +409,7 @@
     {% endif %}
     
     <!-- HTMX Loading indicator -->
-    <div id="htmx-indicator" class="htmx-indicator fixed bottom-4 right-4 bg-primary-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+    <div id="htmx-indicator" class="htmx-indicator fixed bottom-4 right-4 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2" style="background-color: var(--color-primary-600);">
         <div class="loader"></div>
         <span>Loading...</span>
     </div>
@@ -194,6 +429,25 @@
         htmx.on('htmx:afterRequest', function() {
             document.getElementById('htmx-indicator').classList.remove('htmx-request');
         });
+        
+        // Quick theme toggle function
+        function toggleQuickTheme() {
+            const currentTheme = themeManager.getCurrentTheme();
+            const isDark = currentTheme === 'dark' || currentTheme === 'high-contrast';
+            const newTheme = isDark ? 'classic' : 'dark';
+            
+            themeManager.apply(newTheme);
+            
+            // Save to server
+            fetch('{% url "core:set_theme" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: 'theme=' + newTheme
+            });
+        }
     </script>
 </body>
 </html>

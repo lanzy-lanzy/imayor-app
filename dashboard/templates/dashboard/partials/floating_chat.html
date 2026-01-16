@@ -1,0 +1,1328 @@
+<!-- Enhanced Floating AI Chat Widget -->
+<div id="floating-chat-container" class="floating-chat-container">
+    <!-- Chat Button with Pulse Animation -->
+    <button id="floating-chat-btn" class="floating-chat-btn" onclick="toggleFloatingChat()" title="Open AI Assistant">
+        <div class="floating-chat-pulse"></div>
+        <div class="floating-chat-pulse floating-chat-pulse-2"></div>
+        <svg class="floating-chat-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>
+        </svg>
+        <span class="floating-chat-badge" id="floating-chat-badge" style="display: none;">1</span>
+    </button>
+
+    <!-- Chat Window -->
+    <div id="floating-chat-modal" class="floating-chat-modal">
+        <!-- Header -->
+        <div class="floating-chat-header">
+            <div class="floating-chat-header-content">
+                <div class="floating-chat-avatar">
+                    <div class="floating-chat-avatar-glow"></div>
+                    <svg class="floating-chat-header-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                    </svg>
+                </div>
+                <div class="floating-chat-title-group">
+                    <h3 class="floating-chat-title">AI Assistant</h3>
+                    <p class="floating-chat-subtitle">
+                        <span class="floating-chat-status-dot"></span>
+                        Powered by Gemini
+                    </p>
+                </div>
+            </div>
+            <div class="floating-chat-header-actions">
+                <button onclick="clearFloatingChat()" class="floating-chat-header-btn" title="Clear Chat">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+                <button onclick="toggleFloatingChat()" class="floating-chat-close" title="Close">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="floating-chat-messages" class="floating-chat-messages">
+            <div class="floating-chat-welcome">
+                <div class="floating-chat-welcome-icon">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                    </svg>
+                </div>
+                <h3 class="floating-chat-welcome-title">Hello! I'm your AI Assistant</h3>
+                <p class="floating-chat-welcome-text">Ask me anything about your municipal data, reports, or analytics.</p>
+                <div class="floating-chat-welcome-features">
+                    <div class="floating-chat-feature">
+                        <span class="floating-chat-feature-icon">📊</span>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="floating-chat-feature">
+                        <span class="floating-chat-feature-icon">📋</span>
+                        <span>Reports</span>
+                    </div>
+                    <div class="floating-chat-feature">
+                        <span class="floating-chat-feature-icon">📈</span>
+                        <span>Insights</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="floating-chat-quick-actions">
+            <span class="floating-chat-quick-label">Quick Actions:</span>
+            <div class="floating-chat-quick-btns">
+                <button class="floating-chat-quick-btn" onclick="sendFloatingMessage('Summarize unresolved complaints')">
+                    <span class="quick-btn-icon">📋</span>
+                    <span>Unresolved</span>
+                </button>
+                <button class="floating-chat-quick-btn" onclick="sendFloatingMessage('Generate accomplishment report')">
+                    <span class="quick-btn-icon">📊</span>
+                    <span>Accomplishment</span>
+                </button>
+                <button class="floating-chat-quick-btn" onclick="sendFloatingMessage('Department performance analysis')">
+                    <span class="quick-btn-icon">📈</span>
+                    <span>Performance</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="floating-chat-input-area">
+            <input type="text" id="floating-chat-input" class="floating-chat-input" placeholder="Type your question..." 
+                   onkeypress="if(event.key==='Enter') sendFloatingMessage(this.value)">
+            <button class="floating-chat-send-btn" onclick="sendFloatingMessage(document.getElementById('floating-chat-input').value)" title="Send">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --floating-chat-primary: #8b5cf6;
+    --floating-chat-primary-light: #a78bfa;
+    --floating-chat-primary-dark: #7c3aed;
+    --floating-chat-secondary: #06b6d4;
+    --floating-chat-success: #10b981;
+    --floating-chat-warning: #f59e0b;
+    --floating-chat-danger: #ef4444;
+    --floating-chat-text: #1f2937;
+    --floating-chat-text-muted: #6b7280;
+    --floating-chat-border: #e5e7eb;
+    --floating-chat-bg: #ffffff;
+    --floating-chat-bg-secondary: #f9fafb;
+    --floating-chat-hover: #f3f4f6;
+}
+
+.floating-chat-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Enhanced Floating Button */
+.floating-chat-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--floating-chat-primary) 0%, var(--floating-chat-primary-dark) 100%);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 
+        0 4px 15px rgba(139, 92, 246, 0.4),
+        0 10px 40px rgba(139, 92, 246, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: visible;
+}
+
+.floating-chat-btn:hover {
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 
+        0 8px 25px rgba(139, 92, 246, 0.5),
+        0 15px 50px rgba(139, 92, 246, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.floating-chat-btn:active {
+    transform: scale(1.05);
+}
+
+/* Pulse Animation */
+.floating-chat-pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--floating-chat-primary);
+    opacity: 0;
+    animation: floatingPulse 2s ease-out infinite;
+}
+
+.floating-chat-pulse-2 {
+    animation-delay: 0.5s;
+}
+
+@keyframes floatingPulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.floating-chat-icon {
+    width: 28px;
+    height: 28px;
+    z-index: 1;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* Notification Badge */
+.floating-chat-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--floating-chat-danger);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    z-index: 2;
+    animation: badgePop 0.3s ease-out;
+}
+
+@keyframes badgePop {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Chat Modal */
+.floating-chat-modal {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 440px;
+    height: 620px;
+    background: var(--floating-chat-bg);
+    border-radius: 20px;
+    box-shadow: 
+        0 25px 80px rgba(0, 0, 0, 0.15),
+        0 10px 30px rgba(139, 92, 246, 0.1);
+    border: 1px solid var(--floating-chat-border);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalSlideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-chat-modal.active {
+    display: flex;
+}
+
+@keyframes modalSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Header */
+.floating-chat-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, var(--floating-chat-primary) 0%, var(--floating-chat-primary-dark) 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.floating-chat-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.floating-chat-header-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+}
+
+.floating-chat-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.floating-chat-avatar-glow {
+    position: absolute;
+    inset: -2px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+    animation: avatarGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes avatarGlow {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+
+.floating-chat-header-icon {
+    width: 22px;
+    height: 22px;
+    z-index: 1;
+}
+
+.floating-chat-title-group {
+    flex: 1;
+}
+
+.floating-chat-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.floating-chat-subtitle {
+    font-size: 12px;
+    opacity: 0.9;
+    margin: 3px 0 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.floating-chat-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.floating-chat-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.floating-chat-header-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.floating-chat-header-btn:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.05);
+}
+
+.floating-chat-header-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.floating-chat-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.floating-chat-close:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.05);
+}
+
+.floating-chat-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Messages Area */
+.floating-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: linear-gradient(180deg, var(--floating-chat-bg-secondary) 0%, var(--floating-chat-bg) 100%);
+}
+
+/* Welcome Message */
+.floating-chat-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+    text-align: center;
+    padding: 0 20px;
+}
+
+.floating-chat-welcome-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+    animation: welcomeFloat 3s ease-in-out infinite;
+}
+
+@keyframes welcomeFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.floating-chat-welcome-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.floating-chat-welcome-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--floating-chat-text);
+    margin: 8px 0 0 0;
+}
+
+.floating-chat-welcome-text {
+    font-size: 14px;
+    color: var(--floating-chat-text-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.floating-chat-welcome-features {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.floating-chat-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--floating-chat-text-muted);
+}
+
+.floating-chat-feature-icon {
+    font-size: 20px;
+}
+
+/* Message Styles */
+.floating-message {
+    display: flex;
+    gap: 10px;
+    animation: messageSlide 0.4s ease-out;
+    max-width: 100%;
+}
+
+@keyframes messageSlide {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.floating-message.user {
+    flex-direction: row-reverse;
+}
+
+.floating-message.ai {
+    align-items: flex-start;
+}
+
+.floating-message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.floating-message.user .floating-message-avatar {
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+}
+
+.floating-message.ai .floating-message-avatar {
+    background: linear-gradient(135deg, var(--floating-chat-secondary), #0891b2);
+}
+
+.floating-message-wrapper {
+    max-width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.floating-message-content {
+    padding: 14px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.floating-message.user .floating-message-content {
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    border-bottom-right-radius: 6px;
+}
+
+.floating-message.ai .floating-message-content {
+    background: white;
+    border: 1px solid var(--floating-chat-border);
+    color: var(--floating-chat-text);
+    border-bottom-left-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.floating-message-time {
+    font-size: 10px;
+    color: var(--floating-chat-text-muted);
+    padding: 0 4px;
+}
+
+.floating-message.user .floating-message-time {
+    text-align: right;
+}
+
+/* AI Response Actions */
+.floating-message-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.floating-message.ai:hover .floating-message-actions {
+    opacity: 1;
+}
+
+.floating-action-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--floating-chat-border);
+    background: var(--floating-chat-bg-secondary);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--floating-chat-text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+
+.floating-action-btn:hover {
+    background: var(--floating-chat-primary);
+    color: white;
+    border-color: var(--floating-chat-primary);
+}
+
+.floating-action-btn svg {
+    width: 12px;
+    height: 12px;
+}
+
+/* Typing Indicator */
+.floating-typing-indicator {
+    display: flex;
+    gap: 5px;
+    padding: 4px 0;
+    align-items: center;
+}
+
+.floating-typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    animation: typingBounce 1.4s infinite ease-in-out;
+}
+
+.floating-typing-dot:nth-child(1) { animation-delay: -0.32s; }
+.floating-typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-8px); }
+}
+
+/* Quick Actions */
+.floating-chat-quick-actions {
+    padding: 12px 16px;
+    border-top: 1px solid var(--floating-chat-border);
+    background: var(--floating-chat-bg-secondary);
+}
+
+.floating-chat-quick-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--floating-chat-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.floating-chat-quick-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.floating-chat-quick-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--floating-chat-border);
+    background: white;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    color: var(--floating-chat-text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.floating-chat-quick-btn:hover {
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    border-color: var(--floating-chat-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.quick-btn-icon {
+    font-size: 14px;
+}
+
+/* Input Area */
+.floating-chat-input-area {
+    padding: 16px;
+    border-top: 1px solid var(--floating-chat-border);
+    display: flex;
+    gap: 10px;
+    background: white;
+}
+
+.floating-chat-input {
+    flex: 1;
+    border: 2px solid var(--floating-chat-border);
+    border-radius: 24px;
+    padding: 12px 20px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+    background: var(--floating-chat-bg-secondary);
+}
+
+.floating-chat-input:focus {
+    border-color: var(--floating-chat-primary);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+}
+
+.floating-chat-input::placeholder {
+    color: #9ca3af;
+}
+
+.floating-chat-send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.floating-chat-send-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+}
+
+.floating-chat-send-btn:active {
+    transform: scale(0.95);
+}
+
+.floating-chat-send-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Enhanced Message Content Styling */
+.floating-message-content h1,
+.floating-message-content h2,
+.floating-message-content h3,
+.floating-message-content h4 {
+    margin: 12px 0 8px 0;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.floating-message-content h1:first-child,
+.floating-message-content h2:first-child,
+.floating-message-content h3:first-child {
+    margin-top: 0;
+}
+
+.floating-message-content h1 { font-size: 18px; }
+.floating-message-content h2 { font-size: 16px; }
+.floating-message-content h3 { font-size: 15px; }
+.floating-message-content h4 { font-size: 14px; }
+
+.floating-message.ai .floating-message-content h1,
+.floating-message.ai .floating-message-content h2,
+.floating-message.ai .floating-message-content h3,
+.floating-message.ai .floating-message-content h4 {
+    color: var(--floating-chat-primary-dark);
+    border-bottom: 2px solid rgba(139, 92, 246, 0.1);
+    padding-bottom: 6px;
+}
+
+.floating-message-content p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.floating-message-content p:first-child {
+    margin-top: 0;
+}
+
+.floating-message-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* Enhanced Lists */
+.floating-message-content ul,
+.floating-message-content ol {
+    margin: 10px 0;
+    padding-left: 0;
+    list-style: none;
+}
+
+.floating-message-content li {
+    margin: 8px 0;
+    line-height: 1.5;
+    padding-left: 24px;
+    position: relative;
+}
+
+.floating-message-content ul li::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--floating-chat-primary);
+}
+
+.floating-message-content ol {
+    counter-reset: list-counter;
+}
+
+.floating-message-content ol li {
+    counter-increment: list-counter;
+}
+
+.floating-message-content ol li::before {
+    content: counter(list-counter);
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Strong/Bold text */
+.floating-message-content strong {
+    color: var(--floating-chat-primary-dark);
+    font-weight: 700;
+}
+
+/* Code styling */
+.floating-message-content code {
+    background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: 'Monaco', 'Consolas', monospace;
+    font-size: 0.85em;
+    color: #7c3aed;
+    border: 1px solid #e5e7eb;
+}
+
+.floating-message-content pre {
+    background: linear-gradient(135deg, #1f2937, #111827);
+    padding: 14px;
+    border-radius: 12px;
+    overflow-x: auto;
+    margin: 12px 0;
+    border: 1px solid #374151;
+}
+
+.floating-message-content pre code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    color: #e5e7eb;
+    font-size: 12px;
+}
+
+/* Blockquote */
+.floating-message-content blockquote {
+    border-left: 4px solid var(--floating-chat-primary);
+    padding: 12px 16px;
+    margin: 12px 0;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.08), transparent);
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+    color: var(--floating-chat-text-muted);
+}
+
+/* Enhanced Tables */
+.floating-message-content table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0;
+    font-size: 12px;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.floating-message-content th,
+.floating-message-content td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--floating-chat-border);
+}
+
+.floating-message-content th {
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--floating-chat-primary), var(--floating-chat-primary-dark));
+    color: white;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
+.floating-message-content tr:nth-child(even) td {
+    background: var(--floating-chat-bg-secondary);
+}
+
+.floating-message-content tr:last-child td {
+    border-bottom: none;
+}
+
+/* Stat Cards in Response */
+.floating-stat-card {
+    background: linear-gradient(135deg, var(--floating-chat-bg-secondary), white);
+    border: 1px solid var(--floating-chat-border);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.floating-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.floating-stat-icon.success { background: rgba(16, 185, 129, 0.1); }
+.floating-stat-icon.warning { background: rgba(245, 158, 11, 0.1); }
+.floating-stat-icon.danger { background: rgba(239, 68, 68, 0.1); }
+.floating-stat-icon.info { background: rgba(6, 182, 212, 0.1); }
+
+.floating-stat-content {
+    flex: 1;
+}
+
+.floating-stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--floating-chat-text);
+}
+
+.floating-stat-label {
+    font-size: 12px;
+    color: var(--floating-chat-text-muted);
+}
+
+/* Highlight boxes */
+.floating-highlight {
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin: 10px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.floating-highlight.success {
+    background: rgba(16, 185, 129, 0.1);
+    border-left: 4px solid var(--floating-chat-success);
+}
+
+.floating-highlight.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 4px solid var(--floating-chat-warning);
+}
+
+.floating-highlight.danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid var(--floating-chat-danger);
+}
+
+.floating-highlight.info {
+    background: rgba(6, 182, 212, 0.1);
+    border-left: 4px solid var(--floating-chat-secondary);
+}
+
+/* Scrollbar */
+.floating-chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.floating-chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.floating-chat-messages::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--floating-chat-primary-light), var(--floating-chat-primary));
+    border-radius: 3px;
+}
+
+.floating-chat-messages::-webkit-scrollbar-thumb:hover {
+    background: var(--floating-chat-primary-dark);
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+    .floating-chat-modal {
+        width: calc(100vw - 30px);
+        height: calc(100vh - 120px);
+        right: -12px;
+        bottom: 75px;
+        border-radius: 16px;
+    }
+    
+    .floating-chat-container {
+        bottom: 16px;
+        right: 16px;
+    }
+}
+</style>
+
+<script>
+function toggleFloatingChat() {
+    const modal = document.getElementById('floating-chat-modal');
+    const btn = document.getElementById('floating-chat-btn');
+    
+    modal.classList.toggle('active');
+    
+    // Stop pulse animation when chat is open
+    const pulses = btn.querySelectorAll('.floating-chat-pulse');
+    pulses.forEach(pulse => {
+        pulse.style.animationPlayState = modal.classList.contains('active') ? 'paused' : 'running';
+    });
+    
+    if (modal.classList.contains('active')) {
+        setTimeout(() => {
+            const input = document.getElementById('floating-chat-input');
+            if (input) input.focus();
+        }, 100);
+    }
+}
+
+function clearFloatingChat() {
+    const messagesArea = document.getElementById('floating-chat-messages');
+    messagesArea.innerHTML = `
+        <div class="floating-chat-welcome">
+            <div class="floating-chat-welcome-icon">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                </svg>
+            </div>
+            <h3 class="floating-chat-welcome-title">Hello! I'm your AI Assistant</h3>
+            <p class="floating-chat-welcome-text">Ask me anything about your municipal data, reports, or analytics.</p>
+            <div class="floating-chat-welcome-features">
+                <div class="floating-chat-feature">
+                    <span class="floating-chat-feature-icon">📊</span>
+                    <span>Analytics</span>
+                </div>
+                <div class="floating-chat-feature">
+                    <span class="floating-chat-feature-icon">📋</span>
+                    <span>Reports</span>
+                </div>
+                <div class="floating-chat-feature">
+                    <span class="floating-chat-feature-icon">📈</span>
+                    <span>Insights</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function getCurrentTime() {
+    return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+function formatAIResponse(text) {
+    // Enhanced markdown-like formatting for better readability
+    let html = text;
+    
+    // Check if marked library is available
+    if (typeof marked !== 'undefined') {
+        try {
+            // Configure marked for better output
+            marked.setOptions({
+                breaks: true,
+                gfm: true
+            });
+            html = marked.parse(text);
+        } catch (e) {
+            console.warn('Markdown parsing error:', e);
+            html = enhanceTextResponse(text);
+        }
+    } else {
+        html = enhanceTextResponse(text);
+    }
+    
+    // Post-process to add custom styling classes
+    html = addCustomStyling(html);
+    
+    return html;
+}
+
+function enhanceTextResponse(text) {
+    let html = escapeHtml(text);
+    
+    // Convert line breaks
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = html.replace(/\n/g, '<br>');
+    
+    // Bold text
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
+    
+    // Italic text
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+    
+    // Convert bullet points
+    html = html.replace(/^[\s]*[-•]\s+(.+)/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+    
+    // Convert numbered lists
+    html = html.replace(/^[\s]*(\d+)\.\s+(.+)/gm, '<li>$2</li>');
+    
+    // Headers
+    html = html.replace(/^###\s+(.+)/gm, '<h3>$1</h3>');
+    html = html.replace(/^##\s+(.+)/gm, '<h2>$1</h2>');
+    html = html.replace(/^#\s+(.+)/gm, '<h1>$1</h1>');
+    
+    // Wrap in paragraph if not already structured
+    if (!html.startsWith('<')) {
+        html = '<p>' + html + '</p>';
+    }
+    
+    return html;
+}
+
+function addCustomStyling(html) {
+    // Add styling to numbers/statistics
+    html = html.replace(/(\d+(?:,\d{3})*(?:\.\d+)?%?)/g, '<span style="color: var(--floating-chat-primary-dark); font-weight: 600;">$1</span>');
+    
+    // Highlight important keywords
+    const keywords = ['completed', 'resolved', 'success', 'approved'];
+    keywords.forEach(keyword => {
+        const regex = new RegExp(`\\b(${keyword})\\b`, 'gi');
+        html = html.replace(regex, '<span style="color: var(--floating-chat-success); font-weight: 600;">$1</span>');
+    });
+    
+    const warningKeywords = ['pending', 'waiting', 'in progress', 'processing'];
+    warningKeywords.forEach(keyword => {
+        const regex = new RegExp(`\\b(${keyword})\\b`, 'gi');
+        html = html.replace(regex, '<span style="color: var(--floating-chat-warning); font-weight: 600;">$1</span>');
+    });
+    
+    const dangerKeywords = ['failed', 'rejected', 'overdue', 'urgent', 'critical'];
+    dangerKeywords.forEach(keyword => {
+        const regex = new RegExp(`\\b(${keyword})\\b`, 'gi');
+        html = html.replace(regex, '<span style="color: var(--floating-chat-danger); font-weight: 600;">$1</span>');
+    });
+    
+    return html;
+}
+
+function sendFloatingMessage(question) {
+    if (!question || !question.trim()) return;
+    
+    const input = document.getElementById('floating-chat-input');
+    const messagesArea = document.getElementById('floating-chat-messages');
+    
+    // Clear input
+    if (input.value === question) {
+        input.value = '';
+    }
+    
+    // Remove welcome message if it exists
+    const welcome = messagesArea.querySelector('.floating-chat-welcome');
+    if (welcome) welcome.remove();
+    
+    const currentTime = getCurrentTime();
+    
+    // Add user message with enhanced styling
+    const userMsg = document.createElement('div');
+    userMsg.className = 'floating-message user';
+    userMsg.innerHTML = `
+        <div class="floating-message-wrapper">
+            <div class="floating-message-content">${escapeHtml(question)}</div>
+            <div class="floating-message-time">${currentTime}</div>
+        </div>
+        <div class="floating-message-avatar">{{ user.first_name|slice:":1"|upper|default:user.username|slice:":1"|upper }}</div>
+    `;
+    messagesArea.appendChild(userMsg);
+    
+    // Add typing indicator with enhanced styling
+    const typingMsg = document.createElement('div');
+    typingMsg.id = 'floating-typing-msg';
+    typingMsg.className = 'floating-message ai';
+    typingMsg.innerHTML = `
+        <div class="floating-message-avatar">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+        </div>
+        <div class="floating-message-wrapper">
+            <div class="floating-message-content">
+                <div class="floating-typing-indicator">
+                    <div class="floating-typing-dot"></div>
+                    <div class="floating-typing-dot"></div>
+                    <div class="floating-typing-dot"></div>
+                </div>
+            </div>
+        </div>
+    `;
+    messagesArea.appendChild(typingMsg);
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+    
+    // Send request
+    const formData = new FormData();
+    formData.append('question', question);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+    
+    fetch('{% url "dashboard:ai_chat_api" %}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        // Remove typing indicator
+        const typing = document.getElementById('floating-typing-msg');
+        if (typing) typing.remove();
+        
+        const responseTime = getCurrentTime();
+        
+        // Add AI response with enhanced formatting
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'floating-message ai';
+        
+        let responseText = data.answer || data.error || 'Sorry, I could not process your request.';
+        let htmlContent = formatAIResponse(responseText);
+        
+        aiMsg.innerHTML = `
+            <div class="floating-message-avatar">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+            </div>
+            <div class="floating-message-wrapper">
+                <div class="floating-message-content">${htmlContent}</div>
+                <div class="floating-message-time">${responseTime}</div>
+                <div class="floating-message-actions">
+                    <button class="floating-action-btn" onclick="copyToClipboard(this)" data-text="${escapeHtml(responseText).replace(/"/g, '&quot;')}">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        Copy
+                    </button>
+                </div>
+            </div>
+        `;
+        messagesArea.appendChild(aiMsg);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    })
+    .catch(err => {
+        // Remove typing indicator
+        const typing = document.getElementById('floating-typing-msg');
+        if (typing) typing.remove();
+        
+        const errorTime = getCurrentTime();
+        
+        // Add error message with styling
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'floating-message ai';
+        errorMsg.innerHTML = `
+            <div class="floating-message-avatar" style="background: linear-gradient(135deg, var(--floating-chat-danger), #dc2626);">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <div class="floating-message-wrapper">
+                <div class="floating-message-content" style="border-color: var(--floating-chat-danger);">
+                    <div class="floating-highlight danger" style="margin: 0;">
+                        <span>An error occurred. Please try again.</span>
+                    </div>
+                </div>
+                <div class="floating-message-time">${errorTime}</div>
+            </div>
+        `;
+        messagesArea.appendChild(errorMsg);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    });
+}
+
+function copyToClipboard(button) {
+    const text = button.getAttribute('data-text');
+    navigator.clipboard.writeText(text).then(() => {
+        const originalText = button.innerHTML;
+        button.innerHTML = `
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Copied!
+        `;
+        button.style.background = 'var(--floating-chat-success)';
+        button.style.color = 'white';
+        button.style.borderColor = 'var(--floating-chat-success)';
+        
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.style.background = '';
+            button.style.color = '';
+            button.style.borderColor = '';
+        }, 2000);
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+console.log('Enhanced floating chat widget loaded successfully');
+</script>

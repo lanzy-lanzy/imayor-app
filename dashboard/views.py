@@ -4,6 +4,7 @@ from django.http import HttpResponse, JsonResponse
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.core.paginator import Paginator
+from django.conf import settings
 from datetime import timedelta
 import json
 
@@ -243,4 +244,84 @@ def generate_report(request):
         
         return redirect('dashboard:mayor')
     
+    return HttpResponse('Method not allowed', status=405)
+
+
+@login_required
+@role_required(User.Role.MAYOR, User.Role.ADMIN)
+def ai_chat_page(request):
+    """Modern AI Chat page for mayor"""
+    reports = Report.objects.all()
+    
+    # Stats for sidebar
+    stats = {
+        'total': reports.count(),
+        'pending': reports.filter(status=Report.Status.PENDING).count(),
+        'in_progress': reports.filter(status=Report.Status.IN_PROGRESS).count(),
+        'resolved': reports.filter(status=Report.Status.RESOLVED).count(),
+    }
+    
+    # Check if API key is configured
+    api_configured = bool(getattr(settings, 'GEMINI_API_KEY', ''))
+    
+    # Get recent conversations
+    recent_conversations = AIConversation.objects.filter(user=request.user).order_by('-created_at')[:10]
+    
+    # Get conversation history for display (most recent first, then reverse for chat order)
+    conversations = list(AIConversation.objects.filter(user=request.user).order_by('-created_at')[:20])
+    conversations.reverse()
+    
+    return render(request, 'dashboard/ai_chat.html', {
+        'stats': stats,
+        'api_configured': api_configured,
+        'conversations': conversations,
+        'recent_conversations': recent_conversations[:5],
+    })
+
+
+@login_required
+@role_required(User.Role.MAYOR, User.Role.ADMIN)
+def ai_chat_api(request):
+    """API endpoint for AI chat (JSON response)"""
+    if request.method == 'POST':
+        question = request.POST.get('question', '').strip()
+        
+        if not question:
+            return JsonResponse({'error': 'Please enter a question.'}, status=400)
+        
+        # Check API key
+        if not getattr(settings, 'GEMINI_API_KEY', ''):
+            return JsonResponse({
+                'error': 'Gemini API key not configured. Please set the GEMINI_API_KEY environment variable.',
+                'answer': '**API Key Required**\n\nThe Gemini API key is not configured. Please set the `GEMINI_API_KEY` environment variable to enable AI features.\n\nGet your free API key at: [Google AI Studio](https://makersuite.google.com/app/apikey)'
+            })
+        
+        # Process with AI service
+        ai_service = AIService()
+        answer = ai_service.process_question(question)
+        
+        # Save conversation
+        conversation = AIConversation.objects.create(
+            user=request.user,
+            question=question,
+            answer=answer
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'answer': answer,
+            'conversation_id': conversation.id,
+            'timestamp': conversation.created_at.isoformat()
+        })
+    
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@login_required
+@role_required(User.Role.MAYOR, User.Role.ADMIN)
+def clear_ai_history(request):
+    """Clear AI conversation history"""
+    if request.method == 'POST':
+        AIConversation.objects.filter(user=request.user).delete()
+        return redirect('dashboard:ai_chat_page')
     return HttpResponse('Method not allowed', status=405)

@@ -8,6 +8,7 @@ from django.db.models import Q
 from .models import Report, ReportComment, IssueType
 from .forms import ReportForm, ReportStatusForm, ReportCommentForm
 from core.models import ActivityLog
+from core.signals import create_report_notifications, create_comment_notifications
 
 
 @login_required
@@ -47,6 +48,9 @@ def submit_report(request):
                 report.assigned_department = report.issue_type.department
             
             report.save()
+            
+            # Create notifications for new report
+            create_report_notifications(report, created=True)
             
             ActivityLog.objects.create(
                 user=request.user,
@@ -131,6 +135,15 @@ def update_report_status(request, pk):
             
             report.save()
             
+            # Create notification if status changed
+            if old_status != report.status:
+                create_report_notifications(
+                    report, 
+                    created=False, 
+                    status_changed=True, 
+                    old_status=old_status
+                )
+            
             ActivityLog.objects.create(
                 user=request.user,
                 action='REPORT_UPDATED',
@@ -161,6 +174,9 @@ def add_comment(request, pk):
                 comment.is_internal = False
             
             comment.save()
+            
+            # Create notifications for new comment
+            create_comment_notifications(comment)
             
             if request.headers.get('HX-Request'):
                 return render(request, 'reports/partials/comment.html', {'comment': comment})

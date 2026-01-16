@@ -1,0 +1,203 @@
+{% load static %}
+<!-- Theme Selector Component -->
+<div class="space-y-4" x-data="{ currentTheme: themeManager ? themeManager.getCurrentTheme() : '{{ user.theme|default:'classic' }}' }" 
+     x-init="$watch('currentTheme', value => {})"
+     @themechange.window="currentTheme = $event.detail.theme">
+    <h3 class="text-lg font-semibold flex items-center gap-2" style="color: var(--color-text);">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+        </svg>
+        Choose Your App Theme
+    </h3>
+    <p class="text-sm" style="color: var(--color-text-muted);">
+        Select a theme that works best for you. Your preference will be saved automatically.
+    </p>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+        <!-- Classic Government (Default) -->
+        <button 
+            type="button"
+            class="theme-card-selector relative p-4 rounded-xl border-2 transition-all cursor-pointer text-left"
+            :class="currentTheme === 'classic' ? 'border-blue-500' : ''"
+            :style="currentTheme === 'classic' ? 'border-color: #2563eb; background-color: rgba(37, 99, 235, 0.1);' : 'border-color: var(--color-border); background-color: var(--color-surface);'"
+            hx-post="{% url 'core:set_theme' %}"
+            hx-vals='{"theme": "classic"}'
+            hx-swap="none"
+            @click="themeManager.apply('classic'); currentTheme = 'classic';">
+            <!-- Theme Preview -->
+            <div class="flex gap-1 mb-3">
+                <div class="w-8 h-8 rounded-md" style="background-color: #1d4ed8;"></div>
+                <div class="w-8 h-8 rounded-md border" style="background-color: #ffffff; border-color: #e5e7eb;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #22c55e;"></div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold" style="color: var(--color-text);">Classic Government</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium" style="background-color: #fef3c7; color: #92400e;">
+                    Recommended
+                </span>
+            </div>
+            <p class="text-sm" style="color: var(--color-text-muted);">Official and trustworthy. Best for first-time and elderly users.</p>
+            <!-- Check mark -->
+            <div x-show="currentTheme === 'classic'" class="absolute top-2 right-2">
+                <svg class="h-6 w-6" style="color: #2563eb;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+        </button>
+        
+        <!-- Service Green -->
+        <button 
+            type="button"
+            class="theme-card-selector relative p-4 rounded-xl border-2 transition-all cursor-pointer text-left"
+            :style="currentTheme === 'service-green' ? 'border-color: #16a34a; background-color: rgba(22, 163, 74, 0.1);' : 'border-color: var(--color-border); background-color: var(--color-surface);'"
+            hx-post="{% url 'core:set_theme' %}"
+            hx-vals='{"theme": "service-green"}'
+            hx-swap="none"
+            @click="themeManager.apply('service-green'); currentTheme = 'service-green';">
+            <!-- Theme Preview -->
+            <div class="flex gap-1 mb-3">
+                <div class="w-8 h-8 rounded-md" style="background-color: #15803d;"></div>
+                <div class="w-8 h-8 rounded-md border" style="background-color: #ffffff; border-color: #e5e7eb;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #3b82f6;"></div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold" style="color: var(--color-text);">Service Green</span>
+            </div>
+            <p class="text-sm" style="color: var(--color-text-muted);">Calm and helpful. Ideal for health and social services.</p>
+            <!-- Check mark -->
+            <div x-show="currentTheme === 'service-green'" class="absolute top-2 right-2">
+                <svg class="h-6 w-6" style="color: #16a34a;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+        </button>
+        
+        <!-- Modern Light -->
+        <button 
+            type="button"
+            class="theme-card-selector relative p-4 rounded-xl border-2 transition-all cursor-pointer text-left"
+            :style="currentTheme === 'modern-light' ? 'border-color: #0d9488; background-color: rgba(13, 148, 136, 0.1);' : 'border-color: var(--color-border); background-color: var(--color-surface);'"
+            hx-post="{% url 'core:set_theme' %}"
+            hx-vals='{"theme": "modern-light"}'
+            hx-swap="none"
+            @click="themeManager.apply('modern-light'); currentTheme = 'modern-light';">
+            <!-- Theme Preview -->
+            <div class="flex gap-1 mb-3">
+                <div class="w-8 h-8 rounded-md" style="background-color: #0d9488;"></div>
+                <div class="w-8 h-8 rounded-md border" style="background-color: #f8fafc; border-color: #e5e7eb;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #1e40af;"></div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold" style="color: var(--color-text);">Modern Light</span>
+            </div>
+            <p class="text-sm" style="color: var(--color-text-muted);">Clean and professional. Perfect for daily use.</p>
+            <!-- Check mark -->
+            <div x-show="currentTheme === 'modern-light'" class="absolute top-2 right-2">
+                <svg class="h-6 w-6" style="color: #0d9488;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+        </button>
+        
+        <!-- Dark Mode -->
+        <button 
+            type="button"
+            class="theme-card-selector relative p-4 rounded-xl border-2 transition-all cursor-pointer text-left"
+            :style="currentTheme === 'dark' ? 'border-color: #60a5fa; background-color: #1f2937;' : 'border-color: var(--color-border); background-color: var(--color-surface);'"
+            hx-post="{% url 'core:set_theme' %}"
+            hx-vals='{"theme": "dark"}'
+            hx-swap="none"
+            @click="themeManager.apply('dark'); currentTheme = 'dark';">
+            <!-- Theme Preview -->
+            <div class="flex gap-1 mb-3">
+                <div class="w-8 h-8 rounded-md border" style="background-color: #1f2937; border-color: #4b5563;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #374151;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #60a5fa;"></div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold" style="color: var(--color-text);">Dark Mode</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium" style="background-color: #374151; color: #d1d5db;">
+                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                    </svg>
+                    Night
+                </span>
+            </div>
+            <p class="text-sm" style="color: var(--color-text-muted);">Easy on the eyes. Great for long sessions.</p>
+            <!-- Check mark -->
+            <div x-show="currentTheme === 'dark'" class="absolute top-2 right-2">
+                <svg class="h-6 w-6" style="color: #60a5fa;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+        </button>
+        
+        <!-- High Contrast -->
+        <button 
+            type="button"
+            class="theme-card-selector relative p-4 rounded-xl border-2 transition-all cursor-pointer text-left"
+            :style="currentTheme === 'high-contrast' ? 'border-color: #facc15; background-color: #171717;' : 'border-color: var(--color-border); background-color: var(--color-surface);'"
+            hx-post="{% url 'core:set_theme' %}"
+            hx-vals='{"theme": "high-contrast"}'
+            hx-swap="none"
+            @click="themeManager.apply('high-contrast'); currentTheme = 'high-contrast';">
+            <!-- Theme Preview -->
+            <div class="flex gap-1 mb-3">
+                <div class="w-8 h-8 rounded-md border" style="background-color: #000000; border-color: #525252;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #ffffff;"></div>
+                <div class="w-8 h-8 rounded-md" style="background-color: #facc15;"></div>
+            </div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold" style="color: var(--color-text);">High Contrast</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium" style="background-color: #581c87; color: #e9d5ff;">
+                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    </svg>
+                    Accessible
+                </span>
+            </div>
+            <p class="text-sm" style="color: var(--color-text-muted);">Maximum visibility for visual accessibility.</p>
+            <!-- Check mark -->
+            <div x-show="currentTheme === 'high-contrast'" class="absolute top-2 right-2">
+                <svg class="h-6 w-6" style="color: #facc15;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+            </div>
+        </button>
+    </div>
+    
+    <!-- Auto-detect system preference option -->
+    <div class="mt-4 p-4 rounded-lg" style="background-color: var(--color-surface); border: 1px solid var(--color-border);">
+        <label class="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" 
+                   id="auto-detect-theme"
+                   class="w-4 h-4 rounded focus:ring-2"
+                   style="accent-color: var(--color-primary-600);"
+                   onchange="toggleAutoDetect(this.checked)">
+            <div>
+                <span class="font-medium" style="color: var(--color-text);">Auto-detect system theme</span>
+                <p class="text-sm" style="color: var(--color-text-muted);">Automatically switch to dark mode when your device uses dark mode</p>
+            </div>
+        </label>
+    </div>
+</div>
+
+<script>
+function toggleAutoDetect(enabled) {
+    if (enabled) {
+        localStorage.removeItem('imayor-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        themeManager.apply(prefersDark ? 'dark' : 'classic');
+    } else {
+        localStorage.setItem('imayor-theme', themeManager.getCurrentTheme());
+    }
+}
+
+// Check if auto-detect is enabled on load
+document.addEventListener('DOMContentLoaded', function() {
+    const checkbox = document.getElementById('auto-detect-theme');
+    if (checkbox && !localStorage.getItem('imayor-theme')) {
+        checkbox.checked = true;
+    }
+});
+</script>

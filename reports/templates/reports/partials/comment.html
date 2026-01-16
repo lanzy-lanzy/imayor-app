@@ -1,6 +1,6 @@
 <div class="px-6 py-4">
     <div class="flex gap-3">
-        <div class="h-8 w-8 rounded-full bg-{{ 'blue' if comment.author.is_department_staff else 'green' }}-100 flex items-center justify-center text-{{ 'blue' if comment.author.is_department_staff else 'green' }}-600 text-sm font-medium flex-shrink-0">
+        <div class="h-8 w-8 rounded-full {% if comment.author.is_department_staff %}bg-blue-100{% else %}bg-green-100{% endif %} flex items-center justify-center {% if comment.author.is_department_staff %}text-blue-600{% else %}text-green-600{% endif %} text-sm font-medium flex-shrink-0">
             {{ comment.author.first_name|slice:":1"|upper|default:comment.author.username|slice:":1"|upper }}
         </div>
         <div class="flex-1 min-w-0">
